@@ -1,2 +1,14 @@
 # macOS dummy file
 .DS_Store
+
+# Node.js dependencies
+node_modules/
+
+# Build outputs
+dist/
+
+# Personal references
+refs/
+
+# Personal Claude Code config
+.claude/
