@@ -6,6 +6,7 @@ export const FOURCC = {
 	CDRP: "cdrp",
 	CDTA: "cdta",
 	EGG: "Egg!",
+	FNAM: "fnam",
 	FOLD: "Fold",
 	HEAD: "head",
 	IDTA: "idta",

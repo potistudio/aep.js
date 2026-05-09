@@ -64,7 +64,7 @@ export function parseProperty(matchName: string, chunks: RifxChunk[], timeScale:
 	}
 
 	const cdatChunk = findByType(chunks, FOURCC.CDAT);
-	const value = cdatChunk ? parseCdat(chunkData(cdatChunk)) : [];
+	const value = cdatChunk ? parseCdat(chunkData(cdatChunk)).slice(0, tdb4.dimensions) : [];
 
 	let expression: string | null = null;
 	if (tdb4.expressionEnabled) {
