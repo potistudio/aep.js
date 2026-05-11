@@ -5,6 +5,7 @@ import type { RifxChunk, RifxFile } from "../rifx/chunk.js";
 import { chunkChildren, chunkData, filterByListType, findByListType, findByType } from "../rifx/chunk.js";
 import { parseItem } from "./items.js";
 import { linkLayers } from "./linker.js";
+import { parseRenderQueue } from "./renderqueue.js";
 
 interface FolderParseResult {
 	items: Map<number, Item>;
@@ -82,5 +83,6 @@ export function buildProject(rifx: RifxFile): Project {
 		compositionIds: parsed.compositionIds,
 		footageIds: parsed.footageIds,
 		xmp: rifx.xmp,
+		renderQueue: parseRenderQueue(rifx.chunks),
 	};
 }

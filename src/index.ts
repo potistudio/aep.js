@@ -7,7 +7,7 @@ export type {
 	TrackMatteType,
 } from "./ast/enums.js";
 export type { Layer, LayerFlags, Transform } from "./ast/layer.js";
-export type { CompItem, FolderItem, FootageItem, FootageSource, Item, Project } from "./ast/project.js";
+export type { CompItem, FolderItem, FootageItem, FootageSource, Item, Project, RenderQueueItem, RenderQueueOutputModule } from "./ast/project.js";
 export type { Keyframe, Property, PropertyGroup, PropertyNode } from "./ast/property.js";
 export type { TextDocument, TextJustification } from "./ast/text.js";
 export { buildProject } from "./build/index.js";

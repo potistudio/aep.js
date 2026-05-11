@@ -31,6 +31,7 @@ function projectToPlain(project: Project, includeXmp: boolean): unknown {
 		footageIds: project.footageIds,
 		xmp: includeXmp ? project.xmp : undefined,
 		items: Array.from(project.items.values()),
+		renderQueue: project.renderQueue,
 	};
 }
 

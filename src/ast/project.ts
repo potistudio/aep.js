@@ -1,5 +1,39 @@
 import type { Layer } from "./layer.js";
 
+export interface RenderQueueOutputModule {
+	name: string;
+	outputFileTemplate: string;
+	outputFolderPath: string | null;
+	formatFourCC: string;
+	secondaryCodecFourCC: string | null;
+	videoCodec: string | null;
+	videoWidth: number | null;
+	videoHeight: number | null;
+	audioSampleRate: number | null;
+	audioChannels: number | null;
+	audioSampleBytes: number | null;
+	roptCodecId: string | null;
+	roptContainerFourCC: string | null;
+}
+
+export interface RenderQueueItem {
+	compId: number;
+	quality: number;
+	resolutionX: number;
+	resolutionY: number;
+	videoOutputEnabled: boolean;
+	resizeEnabled: boolean;
+	cropEnabled: boolean;
+	cropTop: number;
+	cropLeft: number;
+	cropBottom: number;
+	cropRight: number;
+	useRegionOfInterest: boolean;
+	audioOutputOn: boolean;
+	audioOutputAuto: boolean;
+	outputModules: RenderQueueOutputModule[];
+}
+
 export interface CompItem {
 	id: number;
 	name: string;
@@ -56,4 +90,5 @@ export interface Project {
 	compositionIds: number[];
 	footageIds: number[];
 	xmp: string | null;
+	renderQueue: RenderQueueItem[];
 }
