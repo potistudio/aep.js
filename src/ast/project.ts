@@ -18,6 +18,7 @@ export interface RenderQueueOutputModule {
 
 export interface RenderQueueItem {
 	compId: number;
+	outputEnabled: boolean;
 	quality: number;
 	resolutionX: number;
 	resolutionY: number;

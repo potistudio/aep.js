@@ -33,7 +33,12 @@ function parseChunks(data: Uint8Array): RifxChunk[] {
 			}
 		} else {
 			const leafData = data.subarray(bodyOffset, bodyOffset + dataLength);
-			chunk = { fourcc: fcc, kind: { type: "leaf", data: leafData } };
+			chunk = {
+				fourcc: fcc,
+				kind: length !== dataLength
+					? { type: "leaf", data: leafData, rawSize: length }
+					: { type: "leaf", data: leafData },
+			};
 		}
 
 		result.push(chunk);

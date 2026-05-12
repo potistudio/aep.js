@@ -2,7 +2,7 @@ import type { FourCC } from "../fourcc.js";
 import { FOURCC } from "../fourcc.js";
 
 export type ChunkKind =
-	| { readonly type: "leaf"; readonly data: Uint8Array }
+	| { readonly type: "leaf"; readonly data: Uint8Array; readonly rawSize?: number }
 	| { readonly type: "container"; readonly listType: FourCC; readonly children: RifxChunk[] };
 
 export interface RifxChunk {

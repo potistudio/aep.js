@@ -18,13 +18,14 @@ function fourccAt(data: Uint8Array, offset: number): string | null {
 }
 
 // Docs: LRdr > ldat body offsets (absolute - 8-byte chunk header)
-// quality at body+56 (absolute 64), resX at body+58 (abs 66), resY at body+60 (abs 68)
-function parseLRdrLdat(data: Uint8Array): Pick<RenderQueueItem, "quality" | "resolutionX" | "resolutionY"> {
+// outputEnabled at body+41, quality at body+56 (abs 64), resX at body+58, resY at body+60
+function parseLRdrLdat(data: Uint8Array): Pick<RenderQueueItem, "outputEnabled" | "quality" | "resolutionX" | "resolutionY"> {
 	const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+	const outputEnabled = data.length > 41 ? (data[41] !== 0) : true;
 	const quality = data.length >= 58 ? view.getUint16(56, false) : 3;
 	const resolutionX = data.length >= 60 ? view.getUint16(58, false) : 1;
 	const resolutionY = data.length >= 62 ? view.getUint16(60, false) : 1;
-	return { quality, resolutionX, resolutionY };
+	return { outputEnabled, quality, resolutionX, resolutionY };
 }
 
 // Docs: Litm > LIST "list" > ldat body offsets

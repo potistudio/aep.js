@@ -2,6 +2,23 @@
 
 ## LRdr
 
+### Rout
+
+| Offset | Size   | Type     | Description          |
+| ------ | ------ | -------- | -------------------- |
+| 0      | 4      | FourCC   | "Rout"               |
+| 4      | 4      | u32      | Chunk Size           |
+| 12     | 20 × N | Struct[] | Array of Queue Items |
+
+Queue Item
+
+```hex
+{$1} 00 00 11 80 00 00 11 A0 00 00 7B 80 00 00 11 A0 00 00 88
+```
+
+`$1` becomes `0x40` when it is the last item.  
+other status or marked as rendered, it becomes `0x00`.
+
 ### ldat
 
 | Offset | Size | Type   | Description     |
