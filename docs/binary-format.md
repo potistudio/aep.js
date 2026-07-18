@@ -95,18 +95,26 @@ RIFX "Egg!"
 │       └── Sfdr (LIST|Fold "Sfdr")   サブフォルダ内容
 │           └── Item* ...             (再帰)
 │
-└── LRdr (LIST|Fold "LRdr")  レンダーキュー
-    └── [list + LItm のペアを繰り返し]
-        ├── list (LIST "list")
-        │   └── ldat         レンダーキューアイテム (compId at offset 8)
-        └── LItm (LIST "LItm")
-            └── LOm* (LIST "LOm ")   出力モジュール
-                ├── Utf8[0]  (空 / 予約)
-                ├── Utf8[1]  出力モジュール名
-                ├── Utf8[2]  出力ファイルテンプレート
-                ├── Als2 (LIST "Als2")   出力フォルダパス
-                │   └── alas   JSON: { "fullpath": "..." }
-                └── Roou     フォーマット FourCC (4 バイト)
+└── LRdr (LIST|Fold "LRdr")  レンダーキュー  ※詳細は docs/RenderQueue.md
+    ├── Rhed                 キューヘッダ (20 bytes)
+    ├── Rout                 ステータス (4 + 20×N; wordCount=5N)
+    ├── list (LIST "list")   Render Settings テーブル（1 つ）
+    │   ├── lhd3             件数 N / ストライド 2246 (0x8C6)
+    │   └── ldat             2246×N: compId@8, quality@56, res@58/60, 名@90
+    ├── LItm (LIST "LItm")   全アイテムを内包（1 つ）
+    │   └── [list + LOm のペアを N 回]
+    │       ├── list (LIST "list")
+    │       │   └── ldat (128)  video/audio/crop
+    │       └── LOm (LIST "LOm ")
+    │           ├── Roou (154)   フォーマット / 映像 / 音声
+    │           ├── Ropt (可変)  コーデック + PremiereData XML
+    │           ├── hdrm (1)
+    │           ├── Utf8 "{}"
+    │           ├── Utf8 出力モジュール名
+    │           ├── Utf8 出力ファイルテンプレート
+    │           └── Als2? > alas  出力フォルダ JSON
+    └── LsIf (LIST "LsIf")
+        └── ARsi             (用途未詳)
 ```
 
 ---
@@ -533,33 +541,20 @@ body 全体が UTF-8 テキスト。null バイトは除去する。
 
 ---
 
-### 4.19 レンダーキュー `ldat` — キューアイテム設定
+### 4.19 レンダーキュー `ldat`
 
-`LRdr` 直下の `list "list"` コンテナ内 `ldat` チャンク。128 バイト固定長。
+Render Queue には **2 種類**の `ldat` がある。詳細・実測値は `docs/RenderQueue.md`。
 
-| offset | 型       | 説明                                               |
-| ------ | -------- | -------------------------------------------------- |
-| 0      | u32 BE   | バージョン / フラグ (0x00050000 が確認済み)        |
-| 4      | u32 BE   | 不明 (0x00000028 が確認済み)                       |
-| 8      | u32 BE   | compId (リンク先コンポジション ID)                 |
-| 12     | u32 BE   | 不明 (0x00000001)                                  |
-| 16     | u32 BE   | 不明 (0x00000000)                                  |
-| 20     | u32 BE   | 不明 (0x00000001)                                  |
-| 24     | u32 BE   | 不明 (0x00010000)                                  |
-| 28     | u32 BE   | 不明 (0x00010000)                                  |
-| 32     | skip(9)  | 不明 (ゼロ)                                        |
-| 41     | u8       | 出力有効フラグ (0=無効, 1=有効)                    |
-| 42     | skip(5)  | 不明                                               |
-| 47     | u8       | 不明 (0x01 が確認済み)                             |
-| 48     | skip(4)  | 不明 (ゼロ)                                        |
-| 52     | 32 bytes | 0xFF×32 (出力範囲 "全体" のセンチネル値と思われる) |
-| 84     | u32 BE   | 不明 (ゼロ)                                        |
-| 88     | skip(1)  | 不明                                               |
-| 89     | u8       | 不明 (0x01 が確認済み)                             |
-| 90     | skip(38) | 不明 (ゼロ)                                        |
+**A. Outer (`LRdr` > `list` > `ldat`) — Render Settings レコード**
 
-> **offset 41**: ビデオ/オーディオ出力が一括で有効 (1) / 無効 (0) のとき変化することを確認。
-> offset 52..83 の 32 バイト 0xFF は「出力範囲 = コンポジション全体」のときに現れる。範囲を限定した場合の値は未確認。
+- ストライド **2246 bytes (`0x8C6`)** × N
+- `compId` @8, `quality` @56, `resolutionX/Y` @58/60, プリセット名 @90 (`"Best Settings"` 等)
+
+**B. Inner (`LItm` > `list` > `ldat`) — Output 設定**
+
+- **128 bytes** 固定
+- ROI @12 (`0x38`/`0x28`), video @23, resize @35, crop @39 + crop 矩形, audio @49/50
+- @56 付近の `0xFF×32` は出力範囲「Comp 全体」センチネル（quality ではない）
 
 ---
 

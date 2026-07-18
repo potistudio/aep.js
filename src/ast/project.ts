@@ -1,4 +1,7 @@
 import type { Layer } from "./layer.js";
+import type { TimeSpanType } from "../build/timespan.js";
+
+export type { TimeSpanType };
 
 export interface RenderQueueOutputModule {
 	name: string;
@@ -18,6 +21,20 @@ export interface RenderQueueOutputModule {
 
 export interface RenderQueueItem {
 	compId: number;
+	/** Render Settings プリセット名（outer ldat @90） */
+	renderSettingsName: string;
+	/**
+	 * Time Span 種別（outer ldat u8 @2149。u16 @16 ではない）。
+	 * - `workArea` — Work Area Only（@2149=1, Queue-1 実測）
+	 * - `custom` — Custom（@2149=2 + @2141=1 + times@20, Queue-Custom 実測）
+	 * - `comp` — Length of Comp（@2149=0 推定）
+	 * - `layer` — 予約（未確認）
+	 */
+	timeSpanType: TimeSpanType;
+	/** Custom 開始時刻（秒）。`comp` / `workArea` のときは通常 null */
+	timeSpanStart: number | null;
+	/** Custom 尺（秒） */
+	timeSpanDuration: number | null;
 	outputEnabled: boolean;
 	quality: number;
 	resolutionX: number;

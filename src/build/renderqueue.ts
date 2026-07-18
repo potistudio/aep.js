@@ -1,9 +1,18 @@
 import type { RenderQueueItem, RenderQueueOutputModule } from "../ast/project.js";
 import { FOURCC } from "../fourcc.js";
 import type { RifxChunk } from "../rifx/chunk.js";
-import { chunkChildren, chunkData, filterByListType, findByListType, findByType, listType } from "../rifx/chunk.js";
+import { chunkChildren, chunkData, findByListType, findByType, listType } from "../rifx/chunk.js";
+import { parseOuterCustomTimeRange, readOuterTimeSpanType } from "./timespan.js";
+
+/** Outer Render Settings ldat record size (docs/RenderQueue.md). */
+export const OUTER_LDAT_STRIDE = 0x8c6; // 2246
 
 const DECODER = new TextDecoder("utf-8", { fatal: false });
+
+export interface LitmSlot {
+	listChunk: RifxChunk;
+	lomChunks: RifxChunk[];
+}
 
 function findFIEL(data: Uint8Array): number | null {
 	for (let i = 0; i <= data.length - 4; i++) {
@@ -17,45 +26,131 @@ function fourccAt(data: Uint8Array, offset: number): string | null {
 	return String.fromCharCode(data[offset] ?? 0, data[offset + 1] ?? 0, data[offset + 2] ?? 0, data[offset + 3] ?? 0);
 }
 
-// Docs: LRdr > ldat body offsets (absolute - 8-byte chunk header)
-// outputEnabled at body+41, quality at body+56 (abs 64), resX at body+58, resY at body+60
-function parseLRdrLdat(data: Uint8Array): Pick<RenderQueueItem, "outputEnabled" | "quality" | "resolutionX" | "resolutionY"> {
+function readCString(data: Uint8Array, offset: number): string {
+	if (offset >= data.length) return "";
+	let end = offset;
+	while (end < data.length && data[end] !== 0) end++;
+	return DECODER.decode(data.subarray(offset, end));
+}
+
+/** LRdr 直下の Render Settings 用 LIST "list"（LItm 内ではない）。 */
+export function findOuterRenderSettingsList(lrdrChildren: RifxChunk[]): RifxChunk | undefined {
+	return lrdrChildren.find((c) => c.fourcc === FOURCC.LIST && listType(c) === FOURCC.LIST_LOWER);
+}
+
+/** LItm 内の (list, LOm*) スロットを順に収集。 */
+export function collectLitmSlots(litm: RifxChunk): LitmSlot[] {
+	const slots: LitmSlot[] = [];
+	let current: LitmSlot | null = null;
+	for (const c of chunkChildren(litm)) {
+		if (c.fourcc === FOURCC.LIST && listType(c) === FOURCC.LIST_LOWER) {
+			current = { listChunk: c, lomChunks: [] };
+			slots.push(current);
+		} else if (current && c.fourcc === FOURCC.LIST && listType(c) === FOURCC.LOM) {
+			current.lomChunks.push(c);
+		}
+	}
+	return slots;
+}
+
+export function readOuterLdatStride(lhd3: Uint8Array | undefined, ldatLength: number, slotCount: number): number {
+	if (lhd3 && lhd3.length >= 20) {
+		const stride = new DataView(lhd3.buffer, lhd3.byteOffset, lhd3.byteLength).getUint32(16, false);
+		if (stride > 0) return stride;
+	}
+	if (slotCount > 0 && ldatLength > 0 && ldatLength % slotCount === 0) {
+		return ldatLength / slotCount;
+	}
+	return OUTER_LDAT_STRIDE;
+}
+
+/** Outer ldat 1 レコード — Render Settings (compId / quality / res / プリセット名 / timeSpan). */
+function parseOuterRecord(data: Uint8Array): Pick<
+	RenderQueueItem,
+	| "compId"
+	| "renderSettingsName"
+	| "outputEnabled"
+	| "quality"
+	| "resolutionX"
+	| "resolutionY"
+	| "timeSpanType"
+	| "timeSpanStart"
+	| "timeSpanDuration"
+> & { frameRateHint: number } {
 	const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-	const outputEnabled = data.length > 41 ? (data[41] !== 0) : true;
+	const compId = data.length >= 12 ? view.getUint32(8, false) : 0;
+	const timeSpanType = readOuterTimeSpanType(data);
+	const frameRateHint = data.length >= 46 ? view.getUint16(44, false) || 30 : 30;
+	const outputEnabled = data.length > 41 ? data[41] !== 0 : true;
 	const quality = data.length >= 58 ? view.getUint16(56, false) : 3;
 	const resolutionX = data.length >= 60 ? view.getUint16(58, false) : 1;
 	const resolutionY = data.length >= 62 ? view.getUint16(60, false) : 1;
-	return { outputEnabled, quality, resolutionX, resolutionY };
+	const renderSettingsName = data.length > 90 ? readCString(data, 90) : "";
+	const range = timeSpanType === "custom" ? parseOuterCustomTimeRange(data) : null;
+	return {
+		compId,
+		renderSettingsName,
+		outputEnabled,
+		quality,
+		resolutionX,
+		resolutionY,
+		timeSpanType,
+		timeSpanStart: range?.start ?? null,
+		timeSpanDuration: range?.duration ?? null,
+		frameRateHint,
+	};
 }
 
-// Docs: Litm > LIST "list" > ldat body offsets
-function parseLitmLdat(data: Uint8Array): Pick<
+/** Inner LItm > list > ldat — video / audio / crop（Time Span は outer 側）. */
+function parseInnerLdat(data: Uint8Array): Pick<
 	RenderQueueItem,
-	"useRegionOfInterest" | "videoOutputEnabled" | "resizeEnabled" | "cropEnabled" |
-	"cropTop" | "cropLeft" | "cropBottom" | "cropRight" | "audioOutputOn" | "audioOutputAuto"
+	| "useRegionOfInterest"
+	| "videoOutputEnabled"
+	| "resizeEnabled"
+	| "cropEnabled"
+	| "cropTop"
+	| "cropLeft"
+	| "cropBottom"
+	| "cropRight"
+	| "audioOutputOn"
+	| "audioOutputAuto"
 > {
 	const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
-	// 0x38 = enabled, 0x28 = disabled
 	const useRegionOfInterest = data.length >= 16 ? view.getUint32(12, false) === 0x38 : false;
-	const videoOutputEnabled = data.length > 23 ? (data[23] !== 0) : true;
-	const resizeEnabled = data.length > 35 ? (data[35] !== 0) : false;
-	const cropEnabled = data.length > 39 ? (data[39] !== 0) : false;
+	const videoOutputEnabled = data.length > 23 ? data[23] !== 0 : true;
+	const resizeEnabled = data.length > 35 ? data[35] !== 0 : false;
+	const cropEnabled = data.length > 39 ? data[39] !== 0 : false;
 	const cropTop = data.length >= 42 ? view.getUint16(40, false) : 0;
 	const cropLeft = data.length >= 44 ? view.getUint16(42, false) : 0;
 	const cropBottom = data.length >= 46 ? view.getUint16(44, false) : 0;
 	const cropRight = data.length >= 48 ? view.getUint16(46, false) : 0;
-	const audioOutputOn = data.length > 49 ? (data[49] !== 0) : true;
-	const audioOutputAuto = data.length > 50 ? (data[50] !== 0) : false;
-	return { useRegionOfInterest, videoOutputEnabled, resizeEnabled, cropEnabled, cropTop, cropLeft, cropBottom, cropRight, audioOutputOn, audioOutputAuto };
+	const audioOutputOn = data.length > 49 ? data[49] !== 0 : true;
+	const audioOutputAuto = data.length > 50 ? data[50] !== 0 : false;
+
+	return {
+		useRegionOfInterest,
+		videoOutputEnabled,
+		resizeEnabled,
+		cropEnabled,
+		cropTop,
+		cropLeft,
+		cropBottom,
+		cropRight,
+		audioOutputOn,
+		audioOutputAuto,
+	};
 }
 
-// Docs: Roou body offsets (absolute - 8-byte chunk header = body offset)
-// width at body+36 (abs 44), height at body+40 (abs 48)
-// sampleRate f64 at body+100 (abs 108), bitDepth u16 at body+110 (abs 118)
-// channels: FIEL chunk +31
 function parseRouuBody(data: Uint8Array): Pick<
 	RenderQueueOutputModule,
-	"formatFourCC" | "secondaryCodecFourCC" | "videoCodec" | "videoWidth" | "videoHeight" | "audioSampleRate" | "audioChannels" | "audioSampleBytes"
+	| "formatFourCC"
+	| "secondaryCodecFourCC"
+	| "videoCodec"
+	| "videoWidth"
+	| "videoHeight"
+	| "audioSampleRate"
+	| "audioChannels"
+	| "audioSampleBytes"
 > {
 	const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
 
@@ -83,7 +178,16 @@ function parseRouuBody(data: Uint8Array): Pick<
 		audioChannels = ch > 0 ? ch : null;
 	}
 
-	return { formatFourCC, secondaryCodecFourCC, videoCodec, videoWidth, videoHeight, audioSampleRate, audioChannels, audioSampleBytes };
+	return {
+		formatFourCC,
+		secondaryCodecFourCC,
+		videoCodec,
+		videoWidth,
+		videoHeight,
+		audioSampleRate,
+		audioChannels,
+		audioSampleBytes,
+	};
 }
 
 function parseRoptBody(data: Uint8Array): Pick<RenderQueueOutputModule, "roptCodecId" | "roptContainerFourCC"> {
@@ -94,11 +198,20 @@ function parseRoptBody(data: Uint8Array): Pick<RenderQueueOutputModule, "roptCod
 
 function parseOutputModule(chunk: RifxChunk): RenderQueueOutputModule {
 	const children = chunkChildren(chunk);
-
 	const utf8s = children.filter((c) => c.fourcc === FOURCC.UTF8);
-	// UTF8 order: {} (empty), output module name, file template
-	const name = utf8s[1] ? DECODER.decode(chunkData(utf8s[1])) : "";
-	const outputFileTemplate = utf8s[2] ? DECODER.decode(chunkData(utf8s[2])) : "";
+
+	// Prefer: skip "{}" / empty, then name, then template.
+	const meaningful = utf8s.map((c) => DECODER.decode(chunkData(c)));
+	let name = "";
+	let outputFileTemplate = "";
+	if (meaningful.length >= 3 && meaningful[0] === "{}") {
+		name = meaningful[1] ?? "";
+		outputFileTemplate = meaningful[2] ?? "";
+	} else {
+		const named = meaningful.filter((s) => s.length > 0 && s !== "{}");
+		name = named[0] ?? meaningful[1] ?? "";
+		outputFileTemplate = named[1] ?? meaningful[2] ?? "";
+	}
 
 	let outputFolderPath: string | null = null;
 	const als2 = findByListType(children, FOURCC.ALS2);
@@ -115,16 +228,18 @@ function parseOutputModule(chunk: RifxChunk): RenderQueueOutputModule {
 	}
 
 	const roou = findByType(children, FOURCC.ROOU);
-	const roouFields = roou ? parseRouuBody(chunkData(roou)) : {
-		formatFourCC: "",
-		secondaryCodecFourCC: null,
-		videoCodec: null,
-		videoWidth: null,
-		videoHeight: null,
-		audioSampleRate: null,
-		audioChannels: null,
-		audioSampleBytes: null,
-	};
+	const roouFields = roou
+		? parseRouuBody(chunkData(roou))
+		: {
+				formatFourCC: "",
+				secondaryCodecFourCC: null,
+				videoCodec: null,
+				videoWidth: null,
+				videoHeight: null,
+				audioSampleRate: null,
+				audioChannels: null,
+				audioSampleBytes: null,
+			};
 
 	const ropt = findByType(children, FOURCC.ROPT);
 	const roptFields = ropt ? parseRoptBody(chunkData(ropt)) : { roptCodecId: null, roptContainerFourCC: null };
@@ -132,59 +247,83 @@ function parseOutputModule(chunk: RifxChunk): RenderQueueOutputModule {
 	return { name, outputFileTemplate, outputFolderPath, ...roouFields, ...roptFields };
 }
 
+const EMPTY_INNER: ReturnType<typeof parseInnerLdat> = {
+	useRegionOfInterest: false,
+	videoOutputEnabled: true,
+	resizeEnabled: false,
+	cropEnabled: false,
+	cropTop: 0,
+	cropLeft: 0,
+	cropBottom: 0,
+	cropRight: 0,
+	audioOutputOn: true,
+	audioOutputAuto: false,
+};
+
+/**
+ * Parse render queue.
+ *
+ * Structure (docs/RenderQueue.md):
+ *   LRdr > Rhed, Rout, list(outer RS), LItm( (list,LOm*)×N ), LsIf
+ */
 export function parseRenderQueue(rifxChunks: RifxChunk[]): RenderQueueItem[] {
 	const lrdr = rifxChunks.find(
 		(c) => (c.fourcc === FOURCC.LIST || c.fourcc === FOURCC.FOLD) && listType(c) === FOURCC.LRDR,
 	);
 	if (!lrdr) return [];
 
-	const children = chunkChildren(lrdr);
+	const lrdrChildren = chunkChildren(lrdr);
+	const outerList = findOuterRenderSettingsList(lrdrChildren);
+	const litm = findByListType(lrdrChildren, FOURCC.LITM);
+	if (!litm) return [];
+
+	const slots = collectLitmSlots(litm);
+	if (slots.length === 0) return [];
+
+	const outerLhd3 = outerList ? findByType(chunkChildren(outerList), FOURCC.LHD3) : undefined;
+	const outerLdatChunk = outerList ? findByType(chunkChildren(outerList), FOURCC.LDAT) : undefined;
+	const outerLdat = outerLdatChunk ? chunkData(outerLdatChunk) : new Uint8Array(0);
+	const stride = readOuterLdatStride(
+		outerLhd3 ? chunkData(outerLhd3) : undefined,
+		outerLdat.length,
+		slots.length,
+	);
+
 	const items: RenderQueueItem[] = [];
+	for (let i = 0; i < slots.length; i++) {
+		const slot = slots[i]!;
+		const recordOff = i * stride;
+		const record =
+			outerLdat.length >= recordOff + stride
+				? outerLdat.subarray(recordOff, recordOff + stride)
+				: outerLdat.length > recordOff
+					? outerLdat.subarray(recordOff)
+					: new Uint8Array(0);
 
-	for (let i = 0; i < children.length - 1; i++) {
-		const curr = children[i];
-		const next = children[i + 1];
-		if (!curr || !next) continue;
-
-		if (
-			curr.fourcc === FOURCC.LIST &&
-			listType(curr) === FOURCC.LIST_LOWER &&
-			next.fourcc === FOURCC.LIST &&
-			listType(next) === FOURCC.LITM
-		) {
-			const ldat = findByType(chunkChildren(curr), FOURCC.LDAT);
-			if (!ldat) { i++; continue; }
-
-			const ldatData = chunkData(ldat);
-			if (ldatData.length < 12) { i++; continue; }
-
-			const view = new DataView(ldatData.buffer, ldatData.byteOffset, ldatData.byteLength);
-			const compId = view.getUint32(8, false);
-			const lrdrLdatFields = parseLRdrLdat(ldatData);
-
-			// Litm's inner LIST "list" ldat has video/audio/crop output settings
-			const litmInnerList = findByListType(chunkChildren(next), FOURCC.LIST_LOWER);
-			const litmInnerLdat = litmInnerList ? findByType(chunkChildren(litmInnerList), FOURCC.LDAT) : null;
-			const litmLdatFields = litmInnerLdat
-				? parseLitmLdat(chunkData(litmInnerLdat))
+		const outerParsed =
+			record.length >= 12
+				? parseOuterRecord(record)
 				: {
-					useRegionOfInterest: false,
-					videoOutputEnabled: true,
-					resizeEnabled: false,
-					cropEnabled: false,
-					cropTop: 0,
-					cropLeft: 0,
-					cropBottom: 0,
-					cropRight: 0,
-					audioOutputOn: true,
-					audioOutputAuto: false,
-				};
+						compId: 0,
+						renderSettingsName: "",
+						outputEnabled: true,
+						quality: 3,
+						resolutionX: 1,
+						resolutionY: 1,
+						timeSpanType: "workArea" as const,
+						timeSpanStart: null,
+						timeSpanDuration: null,
+						frameRateHint: 30,
+					};
 
-			const outputModules = filterByListType(chunkChildren(next), FOURCC.LOM).map(parseOutputModule);
+		const { frameRateHint: _fps, ...outerFields } = outerParsed;
+		void _fps;
 
-			items.push({ compId, ...lrdrLdatFields, ...litmLdatFields, outputModules });
-			i++;
-		}
+		const innerLdat = findByType(chunkChildren(slot.listChunk), FOURCC.LDAT);
+		const innerFields = innerLdat ? parseInnerLdat(chunkData(innerLdat)) : EMPTY_INNER;
+		const outputModules = slot.lomChunks.map(parseOutputModule);
+
+		items.push({ ...outerFields, ...innerFields, outputModules });
 	}
 
 	return items;
