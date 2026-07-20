@@ -1,6 +1,13 @@
 # Render Queue
 
-`Queue-0.aep` … `Queue-3.aep`（同一 Comp に RQ アイテムを 0〜3 個積んだ差分サンプル, AE 26.3.0）から確定した構造。
+AE 26.3.0 の差分サンプルから確定した `LRdr` バイナリ仕様。
+
+| サンプル | 用途 |
+| -------- | ---- |
+| `Queue-0.aep` … `Queue-3.aep` | 同一 Comp に RQ アイテム 0〜3 個 |
+| `Queue-Custom.aep` | Time Span = Custom（start=1s, duration=3s） |
+
+配置: Differender リポジトリ `research/`（aep.js テストからも参照）。
 
 サイズ増分はほぼ **1 アイテムあたり ~97 KB**（うち `Ropt` 内 PremiereData XML が ~93 KB）。
 
@@ -41,6 +48,9 @@ LIST "LRdr"
 | Queue-1    | 1 | 160,269        | 24   | 2,246      | 1           |
 | Queue-2    | 2 | 257,286        | 44   | 4,492      | 2           |
 | Queue-3    | 3 | 354,303        | 64   | 6,738      | 3           |
+| Queue-Custom | 1 | 161,368      | 24   | 2,246      | 1           |
+
+`Queue-Custom` は XMP 等の更新で Queue-1 より大きいが、**outer ldat の Time Span 関連差分は 8 バイトのみ**（後述）。
 
 ---
 
@@ -108,19 +118,21 @@ N=0 のとき `ldat` チャンク自体が無い。
 
 ストライドは常に **2246 (`0x8C6`)**。同一設定で積んだアイテム同士はほぼ同一で、末尾付近の ID っぽいフィールドだけが異なる。
 
+prefs テンプレート（`Adobe After Effects Prefs-indep-render.txt` の Render Settings List）はストライド **2182**。プロジェクト側は先頭寄りに `compId` 等があり **+64 bytes**。名前文字列は prefs `@70` / プロジェクト `@90`。
+
 | Offset | Size | Type        | 実測例              | Description                            |
 | ------ | ---- | ----------- | ------------------- | -------------------------------------- |
 | 0      | 4    | u32         | `0x00010000`        | バージョン / フラグ                    |
 | 8      | 4    | u32         | `1`                 | **compId**（リンク先 Composition）     |
-| 16     | 2    | u16         | `3`                 | RQ アイテムではほぼ常に 3。**Time Span 種別ではない**（Custom でも 3 のまま） |
-| 20     | 24   | A_Time×3    | 0… / custom 値      | **Custom 時間** start@20 / **duration@28** / duration@36（※ end ではない） |
-| 44     | 2    | u16         | `30`                | **フレームレート**（Comp の fps と一致 / A_Time scale ヒント）|
-| 56     | 2    | u16         | `2`                 | **Quality**（下記）                    |
+| 16     | 2    | u16         | `3`                 | RQ アイテムではほぼ常に 3。**Time Span 種別ではない** |
+| 20     | 24   | A_Time×3    | 0 または custom     | **Custom 時間**（下記 Time Span）      |
+| 44     | 2    | u16         | `30`                | **フレームレート**（A_Time scale ヒント）|
+| 56     | 2    | u16         | `2`                 | **Quality**                            |
 | 58     | 2    | u16         | `1`                 | **Resolution X**                       |
 | 60     | 2    | u16         | `1`                 | **Resolution Y**                       |
 | 90     | ~    | CString     | `"Best Settings"`   | **Render Settings プリセット名**       |
 | 2141   | 1    | u8          | `0` / `1`           | **Custom フラグ**（Custom 時 `1`）     |
-| 2149   | 1    | u8          | `1` / `2`           | **Time Span 種別**（1=Work Area, 2=Custom, 0=Length of Comp?） |
+| 2149   | 1    | u8          | `1` / `2`           | **Time Span 種別**                     |
 | 2224   | 4    | u32         | `0x00020000` 等     | アイテム固有 ID っぽい値（要追加検証） |
 
 #### Quality
@@ -141,8 +153,71 @@ N=0 のとき `ldat` チャンク自体が無い。
 | (3, 3) | Third  |
 | (4, 4) | Quarter|
 
-> **注意 (aepjs)**: 旧ドキュメントは outer `ldat` を 128 bytes 固定と誤記していた。  
-> `compId` / `quality` / `resolution` / プリセット名は **この 2246-byte レコード**側。
+---
+
+## Time Span（Render Settings）
+
+Time Span は **outer ldat のみ**。inner OM `ldat` とは無関係。
+
+### 種別 — u8 `@2149`
+
+| 値 | UI | 根拠 |
+| -- | -- | ---- |
+| `0` | Length of Comp | prefs テンプレート既定が `@16=0` 系と整合（RQ アイテムでの実測は未） |
+| `1` | Work Area Only | Queue-1 実測 |
+| `2` | Custom | Queue-Custom 実測 |
+| `3` | （予約 / Length of Layer?） | 未確認。AST では `layer` として予約 |
+
+**`u16 @16` は種別ではない。** Work Area / Custom とも `3` のまま。
+
+### Custom フラグ — u8 `@2141`
+
+| 値 | 意味 |
+| -- | ---- |
+| `0` | 非 Custom（Work Area / Length of Comp） |
+| `1` | Custom（時間ブロック有効） |
+
+### Custom 時間 — `@20`（24 bytes）
+
+`A_Time = { s32 value BE, u32 scale BE }`、秒 = `value / scale`。  
+非 Custom 時は 24 バイトすべて `0`。
+
+| Offset | 内容 | Queue-Custom 実測 (30 fps) |
+| ------ | ---- | -------------------------- |
+| 20     | **start** A_Time | `30/30` = 1.0 s |
+| 28     | **duration** A_Time | `90/30` = 3.0 s |
+| 36     | **duration** A_Time（@28 と同じ） | `90/30` = 3.0 s |
+
+**`@28` は end（start+duration）ではない。**  
+誤って `start+duration`（例: 4.0）を書くと、UI の End が 1 秒ずれる。
+
+UI の End 表示は最終フレーム時刻:
+
+```
+End ≈ start + duration − 1/fps
+```
+
+例: start=1s, duration=3s, 30fps → End ≈ 03:29（SS:FF）。
+
+### Queue-1 vs Queue-Custom（outer 差分 8 bytes）
+
+| Offset | Work Area (Queue-1) | Custom (Queue-Custom) |
+| ------ | ------------------- | --------------------- |
+| 20..43 | 全 0 | start + duration×2 |
+| 2141   | `0` | `1` |
+| 2149   | `1` | `2` |
+
+`@16` は両方とも `3`（変化なし）。
+
+### aepjs AST 対応
+
+| AST | バイナリ |
+| --- | -------- |
+| `timeSpanType` | `@2149`（`comp`/`workArea`/`custom`/`layer`） |
+| `timeSpanStart` | `@20`（秒）。非 Custom は `null` |
+| `timeSpanDuration` | `@28` / `@36`（秒）。非 Custom は `null` |
+
+書き込み時: `@16` は触らない。Custom なら `@2141=1`, `@2149=2`, `@20` に start/duration/duration。Work Area なら `@2141=0`, `@2149=1`, `@20..43` を 0 クリア。
 
 ---
 
@@ -153,7 +228,7 @@ N=0 のとき `ldat` チャンク自体が無い。
 ### Inner `LIST "list"` > ldat (128 bytes)
 
 Output Module 側の video / audio / crop 設定。  
-本サンプルでは 3 アイテムとも **バイナリ完全一致**（同一 OM 設定の複製）。
+本サンプルでは同一 OM 設定の複製は **バイナリ完全一致**。
 
 | Offset | Size | Type    | 実測 | Description                                      |
 | ------ | ---- | ------- | ---- | ------------------------------------------------ |
@@ -170,36 +245,7 @@ Output Module 側の video / audio / crop 設定。
 | 46     | 2    | u16     | —    | Crop Right                                       |
 | 49     | 1    | u8      | `0`  | **Audio Output On**                              |
 | 50     | 1    | u8      | `0`  | **Audio Output Auto**                            |
-| 56..87 | 32   | bytes   | `0xFF×32` | 不明（OM 側。Time Span ではない）              |
-
-> **注意**: Time Span / Custom 開始・尺は **outer Render Settings ldat**（種別 `@2149` / 時間 `@20`）側。  
-> `u16 @16` は種別ではない（Work Area / Custom とも `3`）。  
-> 旧ドキュメント・実装は `@16` や inner `@56` を誤認していた。
-
-AST: `timeSpanType` / `timeSpanStart` / `timeSpanDuration`（秒）は outer から読む。
-
-#### Outer Custom 時間ブロック (@20, 24 bytes)
-
-`A_Time = { s32 value, u32 scale }`, 秒 = value/scale。非 Custom 時は全 0。
-
-| Offset | 内容 |
-| ------ | ---- |
-| 20     | start A_Time |
-| 28     | **duration** A_Time（end = start+duration ではない。Queue-Custom 実測） |
-| 36     | duration A_Time（@28 と同じ値） |
-
-UI の End 表示は最終フレーム時刻（≈ `start + duration − 1/fps`）。  
-誤って `@28` に `start+duration` を書くと End が 1 秒ずれる（例: 04:29 ではなく 03:29）。
-
-#### Time Span 種別 (@2149)
-
-Queue-1（Work Area）vs Queue-Custom の outer 差分は **8 バイトのみ**:
-
-| Offset | Work Area | Custom | 意味 |
-| ------ | --------- | ------ | ---- |
-| 20..43 | 0 | A_Time×3 | 開始 / 終了 / 尺 |
-| 2141   | 0 | 1 | Custom フラグ |
-| 2149   | 1 | 2 | 種別 |
+| 56..87 | 32   | bytes   | `0xFF×32` | 不明（OM 側。**Time Span ではない**）          |
 
 ---
 
@@ -212,11 +258,8 @@ Queue-1（Work Area）vs Queue-Custom の outer 差分は **8 バイトのみ**:
 3. `hdrm` (1) — 値 `0x01`
 4. `Utf8` `"{}"`
 5. `Utf8` モジュール名（例: `H.264 - Match Render Settings - 15 Mbps`）
-6. `Utf8` ファイルテンプレート（空文字可）
+6. `Utf8` ファイルテンプレート（空文字可。空のとき length=0）
 7. （任意）`LIST "Als2"` → `alas` JSON `{ "fullpath": "..." }`
-
-> aepjs は Utf8 が先頭にある前提で name を読んでいるが、この並びでは **Roou/Ropt が先**。  
-> `filter` で FourCC を拾う実装なら順序非依存で問題ない。
 
 ### Roou (154 bytes)
 
@@ -232,7 +275,7 @@ Queue-1（Work Area）vs Queue-Custom の outer 差分は **8 バイトのみ**:
 | 108    | 2    | u16     | `2`        | チャンネル                 |
 | 110    | 2    | u16     | `2`        | サンプルバイト数           |
 
-`FIEL+31` にもチャンネル値が載る（従来ドキュメント通り）。
+`FIEL+31` にもチャンネル値が載る。
 
 ### Ropt (可変)
 
@@ -252,31 +295,44 @@ Queue-1（Work Area）vs Queue-Custom の outer 差分は **8 バイトのみ**:
 
 ## `LIST "LsIf"` / `ARsi`
 
-本 4 ファイルでは `ARsi` = 1872 bytes で **完全一致**。キュー件数に非依存。用途未詳。
+本サンプルでは `ARsi` = 1872 bytes で **完全一致**（キュー件数・Time Span に非依存）。用途未詳。
 
 ---
 
-## aepjs パーサとの差分（既知の誤り）
+## aepjs API
 
-現行 `parseRenderQueue` は次を前提にしている:
+```ts
+import { parse, patchRenderQueue, generateRenderSegmentAeps } from "aepjs";
 
+const project = parse(aepBytes);
+// project.renderQueue[i].timeSpanType      // "workArea" | "custom" | "comp" | "layer"
+// project.renderQueue[i].timeSpanStart     // seconds | null
+// project.renderQueue[i].timeSpanDuration  // seconds | null
+
+const out = patchRenderQueue(aepBytes, [
+  {
+    ...project.renderQueue[0],
+    timeSpanType: "custom",
+    timeSpanStart: 1.0,
+    timeSpanDuration: 3.0,
+  },
+]);
+
+// aerender 用: 時間帯ごとに Custom span 付き .aep バイト列を生成
+const segs = generateRenderSegmentAeps(aepBytes, [
+  { start: 1, duration: 3, outputFileTemplate: "seg_001.mp4" },
+  { start: 5, duration: 2, outputFileTemplate: "seg_002.mp4" },
+]);
+// segs[i].data → ファイルに書き出して aerender -project ...
 ```
-LRdr 直下: (list, LItm) ペア × N
-```
 
-実ファイルは:
+実装: `src/build/renderqueue.ts`, `src/build/timespan.ts`, `src/generate/renderqueue.ts`, `src/generate/segments.ts`。  
+テスト: `tests/renderqueue.test.ts`（Queue-Custom outer とのバイト一致を含む）。
 
-```
-LRdr 直下: Rhed, Rout, list×1, LItm×1, LsIf
-LItm 内:   (list, LOm) ペア × N
-```
-
-このため Queue-2/3 では **アイテム N 個が「1 アイテム + OM が N 個」に潰れる**。
-
-正しい読み方:
+### 読み方（正しい手順）
 
 1. `Rout.wordCount / 5` または outer `lhd3` の N で件数を得る
-2. outer `ldat` を 2246 バイト stride で分割 → `compId` / quality / res / プリセット名
+2. outer `ldat` を 2246 バイト stride で分割 → `compId` / Time Span / quality / res / プリセット名
 3. `LItm` 内の `(list, LOm)` ペアを同じ index で対応付ける
 4. inner `ldat` (128) → video/audio/crop
 5. `LOm` → Roou / Ropt / Utf8 名
@@ -287,6 +343,8 @@ LItm 内:   (list, LOm) ペア × N
 
 - Composition: `Comp 1` (id=1), 1920×1080, 30 fps, 10 sec
 - Render Settings: `Best Settings` (quality=Best, full res)
+- Queue-1: Time Span = Work Area Only（Work Area = 10s）
+- Queue-Custom: Time Span = Custom, Start 1s, Duration 3s（UI End ≈ 03:29）
 - Output Module: `H.264 - Match Render Settings - 15 Mbps` (`FXTC` / `H264` / `avc1`)
 - 出力パス未設定（`Als2` なし, テンプレート空）
 - AE 26.3.0 / fileRevision 27

@@ -100,7 +100,7 @@ RIFX "Egg!"
     ├── Rout                 ステータス (4 + 20×N; wordCount=5N)
     ├── list (LIST "list")   Render Settings テーブル（1 つ）
     │   ├── lhd3             件数 N / ストライド 2246 (0x8C6)
-    │   └── ldat             2246×N: compId@8, quality@56, res@58/60, 名@90
+    │   └── ldat             2246×N: compId@8, TimeSpan@20/@2141/@2149, q/res/名
     ├── LItm (LIST "LItm")   全アイテムを内包（1 つ）
     │   └── [list + LOm のペアを N 回]
     │       ├── list (LIST "list")
@@ -543,18 +543,20 @@ body 全体が UTF-8 テキスト。null バイトは除去する。
 
 ### 4.19 レンダーキュー `ldat`
 
-Render Queue には **2 種類**の `ldat` がある。詳細・実測値は `docs/RenderQueue.md`。
+Render Queue には **2 種類**の `ldat` がある。詳細・実測値・Time Span は `docs/RenderQueue.md`。
 
 **A. Outer (`LRdr` > `list` > `ldat`) — Render Settings レコード**
 
 - ストライド **2246 bytes (`0x8C6`)** × N
-- `compId` @8, `quality` @56, `resolutionX/Y` @58/60, プリセット名 @90 (`"Best Settings"` 等)
+- `compId` @8
+- **Time Span**: 種別 u8 `@2149`（1=Work Area, 2=Custom）、Custom フラグ u8 `@2141`、時間 A_Time×3 `@20`（start / duration / duration）。`u16 @16` は種別ではない
+- `quality` @56, `resolutionX/Y` @58/60, プリセット名 @90 (`"Best Settings"` 等)
 
 **B. Inner (`LItm` > `list` > `ldat`) — Output 設定**
 
 - **128 bytes** 固定
 - ROI @12 (`0x38`/`0x28`), video @23, resize @35, crop @39 + crop 矩形, audio @49/50
-- @56 付近の `0xFF×32` は出力範囲「Comp 全体」センチネル（quality ではない）
+- @56..87 の `0xFF×32` は OM 側の未詳フィールド（**Time Span ではない**）
 
 ---
 

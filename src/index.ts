@@ -14,6 +14,12 @@ export { buildProject } from "./build/index.js";
 export { AepError } from "./error.js";
 export type { FourCC } from "./fourcc.js";
 export { generateRenderQueue } from "./generate/renderqueue.js";
+export {
+	generateRenderSegmentAeps,
+	type GeneratedRenderSegment,
+	type GenerateRenderSegmentsOptions,
+	type RenderTimeSegment,
+} from "./generate/segments.js";
 export type { ChunkKind, RifxChunk, RifxFile } from "./rifx/chunk.js";
 export { parseRifx } from "./rifx/parser.js";
 export { serializeRifx } from "./rifx/writer.js";

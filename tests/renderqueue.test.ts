@@ -162,4 +162,23 @@ describe("render queue parse (Queue-*.aep)", { skip: !hasSamples }, () => {
 		assert.equal(again.renderQueue[0]!.timeSpanStart, null);
 		assert.equal(again.renderQueue[0]!.timeSpanDuration, null);
 	});
+
+	test("generateRenderSegmentAeps writes custom spans and unique templates", async () => {
+		const { generateRenderSegmentAeps } = await import("../src/generate/segments.js");
+		const raw = new Uint8Array(readFileSync(queuePath(1)));
+		const segs = generateRenderSegmentAeps(raw, [
+			{ start: 1, duration: 3, outputFileTemplate: "seg_001.mp4" },
+			{ start: 5, duration: 2, outputFileTemplate: "seg_002.mp4" },
+		]);
+		assert.equal(segs.length, 2);
+		const a = parse(segs[0]!.data);
+		const b = parse(segs[1]!.data);
+		assert.equal(a.renderQueue.length, 1);
+		assert.equal(a.renderQueue[0]!.timeSpanType, "custom");
+		assert.ok(Math.abs(a.renderQueue[0]!.timeSpanStart! - 1) < 1e-6);
+		assert.ok(Math.abs(a.renderQueue[0]!.timeSpanDuration! - 3) < 1e-6);
+		assert.equal(a.renderQueue[0]!.outputModules[0]!.outputFileTemplate, "seg_001.mp4");
+		assert.ok(Math.abs(b.renderQueue[0]!.timeSpanStart! - 5) < 1e-6);
+		assert.equal(b.renderQueue[0]!.outputModules[0]!.outputFileTemplate, "seg_002.mp4");
+	});
 });

@@ -1,0 +1,621 @@
+{
+  "aeVersion": "26.2.1",
+  "fileRevision": 40,
+  "compositionIds": [
+    1
+  ],
+  "footageIds": [
+    14
+  ],
+  "xmp": "<?xpacket begin=\"﻿\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n<x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"Adobe XMP Core 10.0-c000 25.G.ef72e4e, 2025/06/27-18:54:05        \">\n   <rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">\n      <rdf:Description rdf:about=\"\"\n            xmlns:dc=\"http://purl.org/dc/elements/1.1/\"\n            xmlns:xmp=\"http://ns.adobe.com/xap/1.0/\"\n            xmlns:xmpMM=\"http://ns.adobe.com/xap/1.0/mm/\"\n            xmlns:stEvt=\"http://ns.adobe.com/xap/1.0/sType/ResourceEvent#\">\n         <dc:format>application/vnd.adobe.aftereffects.project</dc:format>\n         <xmp:CreatorTool>Adobe After Effects 2026 (Windows)</xmp:CreatorTool>\n         <xmp:CreateDate>2026-05-09T10:24:27+09:00</xmp:CreateDate>\n         <xmp:MetadataDate>2026-05-09T10:24:53+09:00</xmp:MetadataDate>\n         <xmp:ModifyDate>2026-05-09T10:24:53+09:00</xmp:ModifyDate>\n         <xmpMM:InstanceID>xmp.iid:f5a48aeb-c7df-3043-8526-3b8df0528a3e</xmpMM:InstanceID>\n         <xmpMM:DocumentID>xmp.did:204bdb0f-b38f-c842-9abf-57ec9979c231</xmpMM:DocumentID>\n         <xmpMM:OriginalDocumentID>xmp.did:204bdb0f-b38f-c842-9abf-57ec9979c231</xmpMM:OriginalDocumentID>\n         <xmpMM:History>\n            <rdf:Seq>\n               <rdf:li rdf:parseType=\"Resource\">\n                  <stEvt:action>created</stEvt:action>\n                  <stEvt:instanceID>xmp.iid:204bdb0f-b38f-c842-9abf-57ec9979c231</stEvt:instanceID>\n                  <stEvt:when>2026-05-09T10:24:27+09:00</stEvt:when>\n                  <stEvt:softwareAgent>Adobe After Effects 2026 (Windows)</stEvt:softwareAgent>\n               </rdf:li>\n               <rdf:li rdf:parseType=\"Resource\">\n                  <stEvt:action>saved</stEvt:action>\n                  <stEvt:instanceID>xmp.iid:f5a48aeb-c7df-3043-8526-3b8df0528a3e</stEvt:instanceID>\n                  <stEvt:when>2026-05-09T10:24:53+09:00</stEvt:when>\n                  <stEvt:softwareAgent>Adobe After Effects 2026 (Windows)</stEvt:softwareAgent>\n                  <stEvt:changed>/content</stEvt:changed>\n               </rdf:li>\n            </rdf:Seq>\n         </xmpMM:History>\n      </rdf:Description>\n   </rdf:RDF>\n</x:xmpmeta>\n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                                                                                                    \n                           \n<?xpacket end=\"w\"?>",
+  "items": [
+    {
+      "type": "Composition",
+      "item": {
+        "id": 1,
+        "name": "Comp 1",
+        "label": 15,
+        "width": 1920,
+        "height": 1080,
+        "frameRate": 30,
+        "duration": 1,
+        "bgColor": [
+          0,
+          0,
+          0
+        ],
+        "timeScale": 4,
+        "displayStartTime": 0,
+        "motionBlur": false,
+        "shutterAngle": 180,
+        "shutterPhase": -90,
+        "motionBlurSamplesPerFrame": 16,
+        "motionBlurAdaptiveSampleLimit": 128,
+        "dropFrame": true,
+        "pixelAspect": 1,
+        "layers": [
+          {
+            "id": 15,
+            "name": "",
+            "layerType": "AV",
+            "label": 11,
+            "sourceId": 14,
+            "parentLayerId": null,
+            "flags": {
+              "enabled": true,
+              "locked": false,
+              "shy": false,
+              "solo": false,
+              "threeD": false,
+              "adjustment": false,
+              "nullLayer": false,
+              "guide": false,
+              "collapseTransformation": false,
+              "motionBlur": false,
+              "effectsActive": true,
+              "audioEnabled": true
+            },
+            "blendingMode": "DancingDissolve",
+            "inPoint": 0,
+            "outPoint": 1,
+            "startTime": 0,
+            "stretch": 0.006103515625,
+            "transform": {
+              "anchorPoint": {
+                "matchName": "ADBE Anchor Point",
+                "name": "Anchor Point",
+                "dimensions": 3,
+                "value": [
+                  0,
+                  0,
+                  0
+                ],
+                "keyframes": [],
+                "isStatic": true,
+                "isSpatial": false,
+                "expressionEnabled": false,
+                "expression": null
+              },
+              "position": {
+                "matchName": "ADBE Position",
+                "name": "Position",
+                "dimensions": 3,
+                "value": [
+                  0,
+                  0,
+                  0
+                ],
+                "keyframes": [],
+                "isStatic": true,
+                "isSpatial": false,
+                "expressionEnabled": false,
+                "expression": null
+              },
+              "scale": {
+                "matchName": "ADBE Scale",
+                "name": "Scale",
+                "dimensions": 3,
+                "value": [
+                  100,
+                  100,
+                  100
+                ],
+                "keyframes": [],
+                "isStatic": true,
+                "isSpatial": false,
+                "expressionEnabled": false,
+                "expression": null
+              },
+              "rotation": {
+                "matchName": "ADBE Rotate Z",
+                "name": "Rotation",
+                "dimensions": 1,
+                "value": [
+                  0
+                ],
+                "keyframes": [],
+                "isStatic": true,
+                "isSpatial": false,
+                "expressionEnabled": false,
+                "expression": null
+              },
+              "opacity": {
+                "matchName": "ADBE Opacity",
+                "name": "Opacity",
+                "dimensions": 1,
+                "value": [
+                  100
+                ],
+                "keyframes": [],
+                "isStatic": true,
+                "isSpatial": false,
+                "expressionEnabled": false,
+                "expression": null
+              },
+              "xRotation": null,
+              "yRotation": null,
+              "orientation": null
+            },
+            "effects": [
+              {
+                "matchName": "ADBE Fill",
+                "name": "Fill",
+                "enabled": true,
+                "params": [
+                  {
+                    "matchName": "ADBE Fill-0000",
+                    "name": "ADBE Fill-0000",
+                    "value": [
+                      0
+                    ],
+                    "keyframes": []
+                  }
+                ]
+              }
+            ],
+            "textDocument": null,
+            "trackMatteType": null,
+            "propertyGroups": [
+              {
+                "matchName": "ADBE Time Remapping",
+                "name": "ADBE Time Remapping",
+                "enabled": true,
+                "properties": []
+              },
+              {
+                "matchName": "ADBE Effect Parade",
+                "name": "Effects",
+                "enabled": true,
+                "properties": [
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Fill",
+                      "name": "ADBE Fill",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  }
+                ]
+              },
+              {
+                "matchName": "ADBE Transform Group",
+                "name": "Transform",
+                "enabled": true,
+                "properties": [
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Position",
+                      "name": "Position",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Position_0",
+                      "name": "X Position",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Position_1",
+                      "name": "Y Position",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Orientation",
+                      "name": "Orientation",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Rotate X",
+                      "name": "X Rotation",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Rotate Y",
+                      "name": "Y Rotation",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Envir Appear in Reflect",
+                      "name": "ADBE Envir Appear in Reflect",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  }
+                ]
+              },
+              {
+                "matchName": "ADBE Layer Styles",
+                "name": "ADBE Layer Styles",
+                "enabled": true,
+                "properties": [
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Blend Options Group",
+                      "name": "ADBE Blend Options Group",
+                      "enabled": true,
+                      "properties": [
+                        {
+                          "type": "group",
+                          "group": {
+                            "matchName": "ADBE Adv Blend Group",
+                            "name": "ADBE Adv Blend Group",
+                            "enabled": true,
+                            "properties": []
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "dropShadow/enabled",
+                      "name": "dropShadow/enabled",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "innerShadow/enabled",
+                      "name": "innerShadow/enabled",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "outerGlow/enabled",
+                      "name": "outerGlow/enabled",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "innerGlow/enabled",
+                      "name": "innerGlow/enabled",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "bevelEmboss/enabled",
+                      "name": "bevelEmboss/enabled",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "chromeFX/enabled",
+                      "name": "chromeFX/enabled",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "solidFill/enabled",
+                      "name": "solidFill/enabled",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "gradientFill/enabled",
+                      "name": "gradientFill/enabled",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "patternFill/enabled",
+                      "name": "patternFill/enabled",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "frameFX/enabled",
+                      "name": "frameFX/enabled",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  }
+                ]
+              },
+              {
+                "matchName": "ADBE Plane Options Group",
+                "name": "ADBE Plane Options Group",
+                "enabled": true,
+                "properties": []
+              },
+              {
+                "matchName": "ADBE Extrsn Options Group",
+                "name": "ADBE Extrsn Options Group",
+                "enabled": true,
+                "properties": [
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Bevel Direction",
+                      "name": "ADBE Bevel Direction",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  }
+                ]
+              },
+              {
+                "matchName": "ADBE Material Options Group",
+                "name": "Material Options",
+                "enabled": true,
+                "properties": [
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Casts Shadows",
+                      "name": "ADBE Casts Shadows",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Light Transmission",
+                      "name": "ADBE Light Transmission",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Accepts Shadows",
+                      "name": "ADBE Accepts Shadows",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Accepts Lights",
+                      "name": "ADBE Accepts Lights",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Shadow Color",
+                      "name": "ADBE Shadow Color",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Appears in Reflections",
+                      "name": "ADBE Appears in Reflections",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Ambient Coefficient",
+                      "name": "ADBE Ambient Coefficient",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Diffuse Coefficient",
+                      "name": "ADBE Diffuse Coefficient",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Specular Coefficient",
+                      "name": "ADBE Specular Coefficient",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Shininess Coefficient",
+                      "name": "ADBE Shininess Coefficient",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Metal Coefficient",
+                      "name": "ADBE Metal Coefficient",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Reflection Coefficient",
+                      "name": "ADBE Reflection Coefficient",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Glossiness Coefficient",
+                      "name": "ADBE Glossiness Coefficient",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Fresnel Coefficient",
+                      "name": "ADBE Fresnel Coefficient",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Transparency Coefficient",
+                      "name": "ADBE Transparency Coefficient",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Transp Rolloff",
+                      "name": "ADBE Transp Rolloff",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  },
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Index of Refraction",
+                      "name": "ADBE Index of Refraction",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  }
+                ]
+              },
+              {
+                "matchName": "ADBE Audio Group",
+                "name": "Audio",
+                "enabled": true,
+                "properties": []
+              },
+              {
+                "matchName": "ADBE Data Group",
+                "name": "ADBE Data Group",
+                "enabled": true,
+                "properties": []
+              },
+              {
+                "matchName": "ADBE Layer Overrides",
+                "name": "Layer Overrides",
+                "enabled": true,
+                "properties": []
+              },
+              {
+                "matchName": "ADBE Layer Sets",
+                "name": "ADBE Layer Sets",
+                "enabled": true,
+                "properties": []
+              },
+              {
+                "matchName": "ADBE Source Options Group",
+                "name": "ADBE Source Options Group",
+                "enabled": true,
+                "properties": [
+                  {
+                    "type": "group",
+                    "group": {
+                      "matchName": "ADBE Layer Source Alternate",
+                      "name": "ADBE Layer Source Alternate",
+                      "enabled": true,
+                      "properties": []
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "Footage",
+      "item": {
+        "id": 14,
+        "name": "Item 14",
+        "label": 11,
+        "source": {
+          "type": "Placeholder",
+          "width": 100,
+          "height": 100
+        },
+        "width": null,
+        "height": null,
+        "duration": null,
+        "frameRate": null
+      }
+    },
+    {
+      "type": "Folder",
+      "item": {
+        "id": 13,
+        "name": "Solids",
+        "label": 2,
+        "children": []
+      }
+    }
+  ]
+}
